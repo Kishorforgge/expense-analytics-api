@@ -4,8 +4,12 @@ from app.routers.expenses import router as expenses_router
 from app.routers.auth import router as auth_router
 from app.routers.analytics import router as analytics_router
 from app.routers import ai
+from fastapi.responses import RedirectResponse
 
 app = FastAPI(title="Expense Analytics API")
+@app.get("/", include_in_schema=False)
+async def root():
+    return RedirectResponse(url="/docs", status_code=302)
 
 app.include_router(ai.router)
 app.include_router(auth_router)
