@@ -7,7 +7,9 @@ from app.schemas.ai_expense import AIExpenseRequest, AIExpensePreview
 from app.services.gemini import extract_expense
 from pydantic import ValidationError
 router = APIRouter(prefix="/ai", tags=["AI Features"])
+import logging
 
+logger = logging.getLogger(__name__)
 
 @router.post("/expenses/preview", response_model=AIExpensePreview)
 async def preview_expense(
@@ -26,16 +28,22 @@ async def preview_expense(
         )
 
     except APIError as exc:
+        logger.error(
+        "Gemini API error: code=%s, message=%s",
+        exc.code,
+        exc.message
+    )
+
         if exc.code in (408, 429, 500, 502, 503, 504):
             raise HTTPException(
                 status_code=503,
                 detail="AI service is temporarily unavailable. Please try again later."
-            ) from exc
+        ) from exc
 
         raise HTTPException(
             status_code=502,
             detail="Unable to process your expense with the AI service."
-        ) from exc
+    ) from exc
     except ValidationError as exc:
         raise HTTPException(
             status_code=422,
