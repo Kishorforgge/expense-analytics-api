@@ -1,45 +1,50 @@
-**Live Demo:** https://expense-analytics-api.onrender.com/docs
 # Expense Analytics API
 
-A backend REST API for managing personal expenses, tracking spending patterns, and generating financial insights. Built with **FastAPI, PostgreSQL, Redis, Docker, and Google Gemini AI**.
+A backend REST API for managing personal expenses, tracking spending patterns, and generating financial insights. Built using **FastAPI, PostgreSQL, SQLAlchemy, Redis, Docker, and Google Gemini AI**.
 
-The project combines traditional backend engineering with practical Generative AI features, including natural-language expense extraction.
+This project combines backend engineering concepts with practical Generative AI integration, including natural-language expense extraction.
+
+**Live API Documentation:** [https://expense-analytics-api.onrender.com/docs](https://expense-analytics-api.onrender.com/docs)
+
+---
 
 ## Key Features
 
-### Authentication & User Management
-- User registration and login
-- JWT-based authentication
-- Secure password hashing
-- User-specific data access and authorization
+### 1. Authentication & User Management
+- User registration and login.
+- JWT-based authentication.
+- Secure password hashing.
+- User-specific data access and authorization.
 
-### Expense Management
-- Create, retrieve, update, and delete expenses
-- Categorize expenses
-- Filter expenses and paginate results
-- Validate expense amounts and category ownership
+### 2. Expense Management
+- Create, retrieve, update, and delete expenses.
+- Organize expenses into categories.
+- Filter expenses and paginate results.
+- Validate expense amounts and category ownership.
+- Enforce user-level data isolation.
 
-### Analytics & Insights
-- Total spending summary
-- Category-wise expense breakdown
-- Monthly spending trends
-- Redis caching for faster analytics responses
-- Cache invalidation when expense records change
+### 3. Analytics & Insights
+- Total spending summary.
+- Category-wise expense breakdown.
+- Monthly spending trends.
+- Redis caching for frequently requested analytics.
+- Cache invalidation when expense records change.
 
-### Generative AI Integration
-- Integrated Google Gemini API
-- Convert natural-language expense descriptions into structured data
-- Extract expense amount, category, description, and date
-- Validate AI-generated results using Pydantic
-- Preview extracted expense details before saving
-- Handle invalid AI responses and temporary service failures
+### 4. Generative AI Integration
+- Integrated Google Gemini API.
+- Convert natural-language expense descriptions into structured data.
+- Extract expense amount, category, description, and date.
+- Validate AI-generated responses using Pydantic.
+- Preview extracted expense details before saving.
+- Handle invalid AI responses and API failures.
 
-**Example:**
+**Example**
 
 Input:
 > I spent 350 rupees on lunch today.
 
 Extracted result:
+
 ```json
 {
   "amount": "350",
@@ -49,6 +54,8 @@ Extracted result:
   "message": "Expense details extracted successfully. Review before saving."
 }
 ```
+
+---
 
 ## Tech Stack
 
@@ -66,6 +73,43 @@ Extracted result:
 | Docker & Docker Compose | Containerization |
 | Pytest | Automated testing |
 | uv | Python dependency management |
+
+---
+
+## Architecture Overview
+
+```text
+                  Client
+                    |
+                    v
+              FastAPI Application
+                    |
+        +-----------+-----------+
+        |           |           |
+        v           v           v
+   Authentication  Expenses  Analytics
+        |           |           |
+        +-----------+-----------+
+                    |
+                    v
+               PostgreSQL
+                    |
+                    v
+              Redis Cache
+
+              AI Expense Preview
+                    |
+                    v
+               Gemini API
+                    |
+                    v
+             Pydantic Validation
+                    |
+                    v
+             Structured Preview
+```
+
+---
 
 ## Project Structure
 
@@ -107,9 +151,12 @@ expense-analytics-api/
 ├── docker-compose.yml
 ├── alembic.ini
 ├── pyproject.toml
+├── pytest.ini
 ├── uv.lock
 └── README.md
 ```
+
+---
 
 ## Getting Started
 
@@ -119,8 +166,8 @@ expense-analytics-api/
 - PostgreSQL
 - Redis
 - uv
-- Docker Desktop (optional)
 - Google Gemini API key
+- Docker Desktop (optional)
 
 ### 1. Clone the repository
 
@@ -156,17 +203,19 @@ REDIS_URL=redis://localhost:6379/0
 GEMINI_API_KEY=your_gemini_api_key
 ```
 
-Replace the example values with your local database credentials and API key.
+Replace the example values with your own local configuration.
 
 **Security:** Never commit your `.env` file or expose API keys in source code.
 
 ### 4. Run database migrations
 
+Ensure PostgreSQL is running, then execute:
+
 ```bash
 uv run alembic upgrade head
 ```
 
-Ensure PostgreSQL and Redis are running before starting the application.
+Ensure Redis is also running before starting the application.
 
 ### 5. Start the application
 
@@ -176,27 +225,18 @@ uv run uvicorn app.main:app --reload
 
 The API will be available at:
 
-```text
-http://127.0.0.1:8000
-```
+`http://127.0.0.1:8000`
 
-### 6. Explore the API
+### 6. Explore API documentation
 
-FastAPI interactive Swagger documentation:
+- Swagger UI: `http://127.0.0.1:8000/docs`
+- ReDoc: `http://127.0.0.1:8000/redoc`
 
-```text
-http://127.0.0.1:8000/docs
-```
-
-Alternative API documentation:
-
-```text
-http://127.0.0.1:8000/redoc
-```
+---
 
 ## Running with Docker
 
-You can also run the application using Docker Compose.
+Build and start the services:
 
 ```bash
 docker compose up --build -d
@@ -214,6 +254,10 @@ Stop the services:
 docker compose down
 ```
 
+Make sure the required environment variables are configured before starting the containers.
+
+---
+
 ## API Endpoints
 
 | Module | Endpoint | Method |
@@ -223,6 +267,8 @@ docker compose down
 | Authentication | `/auth/me` | GET |
 | Categories | `/categories/` | POST |
 | Categories | `/categories/` | GET |
+| Categories | `/categories/{category_id}` | PUT |
+| Categories | `/categories/{category_id}` | DELETE |
 | Expenses | `/expenses/` | POST |
 | Expenses | `/expenses/` | GET |
 | Expenses | `/expenses/{expense_id}` | GET |
@@ -233,11 +279,15 @@ docker compose down
 | Analytics | `/analytics/monthly-trends` | GET |
 | AI Features | `/ai/expenses/preview` | POST |
 
-Protected endpoints require a valid JWT access token.
+**Authentication:** Protected endpoints require a valid JWT access token.
+
+Refer to Swagger UI for request schemas, parameters, and response formats.
+
+---
 
 ## Running Tests
 
-Run the automated test suite:
+Run the complete automated test suite:
 
 ```bash
 uv run pytest
@@ -249,13 +299,30 @@ Run a specific test module:
 uv run pytest tests/test_analytics.py -v
 ```
 
+The local test suite has passed **13 tests**.
+
+---
+
+## Deployment
+
+The application is deployed on Render.
+
+- **Live API:** [Expense Analytics API](https://expense-analytics-api.onrender.com)
+- **Swagger Documentation:** [Explore API Endpoints](https://expense-analytics-api.onrender.com/docs)
+
+**Deployment note:** The Gemini-powered endpoint currently encounters an external API location restriction in the Render environment. The AI integration has been tested locally; production availability of this feature depends on resolving the provider-side restriction. The other backend functionality is deployed separately.
+
+---
+
 ## Future Improvements
 
-- Deploy the API to a cloud platform
-- Add automated AI endpoint tests
-- Add AI-powered spending summaries
-- Improve monitoring and logging
-- Add CI/CD using GitHub Actions
+- Add automated tests for the AI expense extraction endpoint.
+- Implement AI-powered spending summaries.
+- Improve application monitoring and structured logging.
+- Add CI/CD automation using GitHub Actions.
+- Improve production deployment reliability.
+
+---
 
 ## Author
 
