@@ -1,3 +1,4 @@
+**Live Demo:** https://expense-analytics-api.onrender.com/docs
 # Expense Analytics API
 
 A backend REST API for managing personal expenses, tracking spending patterns, and generating financial insights. Built with **FastAPI, PostgreSQL, Redis, Docker, and Google Gemini AI**.
